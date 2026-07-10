@@ -1,0 +1,598 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🏠 House of Keysha — Master Operations Dashboard</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Roboto, system-ui, sans-serif;
+        }
+        body {
+            background: #0a0a0a;
+            color: #e0e0e0;
+            padding: 1.5rem;
+            line-height: 1.6;
+        }
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        h1 {
+            font-size: 2.5rem;
+            border-left: 6px solid #b8860b;
+            padding-left: 1.5rem;
+            margin-bottom: 0.3rem;
+            color: #f5e6d3;
+        }
+        h1 small {
+            font-size: 1rem;
+            font-weight: normal;
+            color: #b8860b;
+            display: block;
+            margin-top: 0.2rem;
+        }
+        h2 {
+            font-size: 1.8rem;
+            margin: 2.5rem 0 1.2rem 0;
+            color: #f5e6d3;
+            border-bottom: 2px solid #2a2a2a;
+            padding-bottom: 0.5rem;
+        }
+        h3 {
+            font-size: 1.3rem;
+            margin: 1.8rem 0 0.8rem 0;
+            color: #d4b483;
+        }
+        .card {
+            background: #151515;
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin-bottom: 1.8rem;
+            border: 1px solid #2a2a2a;
+        }
+        .grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.5rem;
+        }
+        .grid-3 {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1.5rem;
+        }
+        .grid-4 {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 1.5rem;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 0.8rem 0;
+            font-size: 0.92rem;
+        }
+        th {
+            background: #222;
+            text-align: left;
+            padding: 0.6rem 0.8rem;
+            color: #d4b483;
+            border-bottom: 2px solid #333;
+        }
+        td {
+            padding: 0.6rem 0.8rem;
+            border-bottom: 1px solid #222;
+            vertical-align: middle;
+        }
+        .badge {
+            display: inline-block;
+            padding: 0.2rem 0.7rem;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: bold;
+            text-transform: uppercase;
+        }
+        .badge-success { background: #1e3a1e; color: #7ddf7d; }
+        .badge-warning { background: #3a3a1a; color: #ffd97d; }
+        .badge-danger { background: #3a1a1a; color: #ff7d7d; }
+        .badge-urgent { background: #6b1a1a; color: #ff5e5e; animation: pulse 1.5s infinite; }
+        .badge-build { background: #1a2a3a; color: #7db8ff; }
+        .badge-blocked { background: #2a1a3a; color: #d97dff; }
+        @keyframes pulse { 0% { opacity: 1; } 50% { opacity: 0.5; } 100% { opacity: 1; } }
+        .btn {
+            display: inline-block;
+            background: #2a2a2a;
+            color: #d4b483;
+            padding: 0.4rem 1rem;
+            border-radius: 6px;
+            border: 1px solid #d4b483;
+            font-size: 0.8rem;
+            font-weight: bold;
+            text-decoration: none;
+            margin: 0.2rem 0.1rem;
+            transition: all 0.2s;
+            cursor: pointer;
+        }
+        .btn:hover {
+            background: #d4b483;
+            color: #0a0a0a;
+        }
+        .btn-gold { background: #b8860b; color: #0a0a0a; border-color: #b8860b; }
+        .btn-gold:hover { background: #d4b483; }
+        .btn-free { background: #1e3a1e; color: #7ddf7d; border-color: #7ddf7d; }
+        .btn-free:hover { background: #7ddf7d; color: #0a0a0a; }
+        .btn-paid { background: #3a1a1a; color: #ff7d7d; border-color: #ff7d7d; }
+        .btn-paid:hover { background: #ff7d7d; color: #0a0a0a; }
+        .btn-trial { background: #3a3a1a; color: #ffd97d; border-color: #ffd97d; }
+        .btn-trial:hover { background: #ffd97d; color: #0a0a0a; }
+        .btn-small { padding: 0.2rem 0.6rem; font-size: 0.7rem; }
+        .highlight { color: #b8860b; font-weight: bold; }
+        .warning-box {
+            background: #1a0f0f;
+            border: 1px solid #8b0000;
+            padding: 1rem;
+            border-radius: 8px;
+            margin: 1rem 0;
+        }
+        .urgent-box {
+            background: #2a0f0f;
+            border: 2px solid #ff3333;
+            padding: 1rem;
+            border-radius: 8px;
+            margin: 1rem 0;
+        }
+        .flex-wrap {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.6rem;
+            margin: 0.8rem 0;
+        }
+        .stat-badge {
+            background: #1a1a1a;
+            padding: 0.3rem 0.8rem;
+            border-radius: 30px;
+            border: 1px solid #333;
+            font-size: 0.85rem;
+        }
+        .emoji-big { font-size: 1.8rem; vertical-align: middle; margin-right: 0.3rem; }
+        @media (max-width: 768px) {
+            .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+
+        <!-- ===== HEADER ===== -->
+        <h1>🏠 House of Keysha <small>Master Operations Dashboard • Last updated: 8 Jul 2026</small></h1>
+        <div style="margin-bottom: 2rem; display: flex; flex-wrap: wrap; gap: 0.8rem;">
+            <span class="stat-badge">📧 7 Email Accounts</span>
+            <span class="stat-badge">🎭 7 Creator Platforms</span>
+            <span class="stat-badge">🛒 6 E-Commerce Channels</span>
+            <span class="stat-badge">💳 5 Payment Gateways</span>
+            <span class="stat-badge">🔗 24 Live Connections</span>
+            <span class="stat-badge">⏳ 22 Pending Integrations</span>
+        </div>
+
+        <!-- ===== URGENT ACTIONS ===== -->
+        <div class="urgent-box">
+            <h2 style="border: none; color: #ff5e5e; margin: 0 0 0.8rem 0;">🚨 URGENT — Time-Sensitive Actions (Do First)</h2>
+            <ol style="margin-left: 1.5rem; font-size: 1.05rem;">
+                <li><strong style="color:#ff5e5e;">Squarespace</strong> — Click domain verification in <strong>akiruzara26@gmail.com</strong> inbox (suspension risk!)</li>
+                <li><strong style="color:#ff5e5e;">StripChat</strong> — Submit ID docs <em>(2-week promo boost running out!)</em></li>
+                <li><strong style="color:#ff5e5e;">Gumroad</strong> — Attach PDF to "Mastering the Confident Close" ($37 live, no file)</li>
+                <li><strong>OnlyFans</strong> — Click email confirmation (velvetlounge94 inbox)</li>
+                <li><strong>LoyalFans</strong> — Click activation link (velvetlounge94 inbox)</li>
+                <li><strong>ManyVids</strong> — Click activation link (zarathebosslady18 inbox)</li>
+                <li><strong>Fancentro</strong> — Retake ID photo (holding document, clear shot)</li>
+            </ol>
+        </div>
+
+        <!-- ===== SECTION 1: EMAILS ===== -->
+        <h2>📧 Email Accounts (7 Inboxes)</h2>
+        <div class="card">
+            <table>
+                <tr><th>Email</th><th>Persona / Use</th></tr>
+                <tr><td>houseofkeyshadxb@gmail.com</td><td>Primary business / login resets</td></tr>
+                <tr><td>zarathebosslady18@gmail.com</td><td>Zara / MistressKeyshaDXB</td></tr>
+                <tr><td>zuhuraakirudubai@gmail.com</td><td>Miss Akiru / Zuhura</td></tr>
+                <tr><td>velvetlounge94@gmail.com</td><td>Keysha / Priscar / VelvetLounge</td></tr>
+                <tr><td>akiruzara26@gmail.com</td><td>Akiru / Zara / TeePublic / Etsy</td></tr>
+                <tr><td>missakirubusiness@gmail.com</td><td>Miss Akiru Business</td></tr>
+                <tr><td>maxekitela@gmail.com</td><td>Dj Travon / Naomi (nwanjira26)</td></tr>
+            </table>
+        </div>
+
+        <!-- ===== SECTION 2: CREATOR PLATFORMS ===== -->
+        <h2>🎭 Creator Platforms</h2>
+        <div class="card">
+            <table>
+                <tr><th>Platform</th><th>Account</th><th>Email</th><th>Status</th><th>Action</th></tr>
+                <tr>
+                    <td><strong>OnlyFans</strong></td><td>Priscar</td><td>velvetlounge94@gmail.com</td>
+                    <td><span class="badge badge-warning">⚠️ Unconfirmed</span></td>
+                    <td><a href="#" class="btn btn-small">Confirm email</a></td>
+                </tr>
+                <tr>
+                    <td><strong>LoyalFans</strong></td><td>MistressKeyshaDXB</td><td>velvetlounge94@gmail.com</td>
+                    <td><span class="badge badge-warning">⚠️ Activation</span></td>
+                    <td><a href="#" class="btn btn-small">Click activation</a></td>
+                </tr>
+                <tr>
+                    <td><strong>StripChat</strong></td><td>MistressKeyshaDXB</td><td>velvetlounge94@gmail.com</td>
+                    <td><span class="badge badge-danger">⚠️ ID missing</span></td>
+                    <td><a href="#" class="btn btn-small btn-gold">Submit ID now</a></td>
+                </tr>
+                <tr>
+                    <td><strong>Fancentro</strong></td><td>Keysha</td><td>houseofkeyshadxb@gmail.com</td>
+                    <td><span class="badge badge-danger">❌ ID rejected</span></td>
+                    <td><a href="#" class="btn btn-small">Retake photo</a></td>
+                </tr>
+                <tr>
+                    <td><strong>ManyVids</strong></td><td>MistressKeyshaDXB</td><td>zarathebosslady18@gmail.com</td>
+                    <td><span class="badge badge-warning">⚠️ Activation</span></td>
+                    <td><a href="#" class="btn btn-small">Click activation</a></td>
+                </tr>
+                <tr>
+                    <td><strong>Fansly</strong></td><td>akiruzara26</td><td>akiruzara26@gmail.com</td>
+                    <td><span class="badge badge-success">✅ Active</span></td>
+                    <td><span style="color:#7ddf7d;">Ready to automate</span></td>
+                </tr>
+                <tr>
+                    <td><strong>GPTEASE</strong></td><td>zarathebosslady18</td><td>zarathebosslady18@gmail.com</td>
+                    <td><span class="badge badge-success">✅ Active</span></td>
+                    <td>Investigate API</td>
+                </tr>
+            </table>
+        </div>
+
+        <!-- ===== SECTION 3: E-COMMERCE ===== -->
+        <h2>🛒 E-Commerce & Digital Products</h2>
+        <div class="card">
+            <table>
+                <tr><th>Platform</th><th>Account / Product</th><th>Email</th><th>Status</th><th>Action</th></tr>
+                <tr>
+                    <td><strong>Gumroad</strong></td><td>"Mastering the Confident Close" ($37)</td>
+                    <td>houseofkeyshadxb@gmail.com</td>
+                    <td><span class="badge badge-danger">🚨 No file</span></td>
+                    <td><a href="#" class="btn btn-small btn-gold">Attach PDF NOW</a></td>
+                </tr>
+                <tr>
+                    <td><strong>Gumroad</strong></td><td>"Sales Psychology Playbook" ($97)</td>
+                    <td>houseofkeyshadxb@gmail.com</td>
+                    <td><span class="badge badge-build">🔨 Pending</span></td>
+                    <td>Build + create</td>
+                </tr>
+                <tr>
+                    <td><strong>Gumroad</strong></td><td>4 more products ($47–$197)</td>
+                    <td>houseofkeyshadxb@gmail.com</td>
+                    <td><span class="badge badge-build">🔨 Pending</span></td>
+                    <td>Create listings</td>
+                </tr>
+                <tr>
+                    <td><strong>Etsy</strong></td><td>ShopbyAkiru</td>
+                    <td>akiruzara26@gmail.com</td>
+                    <td><span class="badge badge-success">✅ LIVE</span></td>
+                    <td>Create listings</td>
+                </tr>
+                <tr>
+                    <td><strong>TeePublic</strong></td><td>akiruzara26</td>
+                    <td>akiruzara26@gmail.com</td>
+                    <td><span class="badge badge-warning">⚠️ Partial</span></td>
+                    <td>Design #1 live; #2 500 error; #3–20 queued</td>
+                </tr>
+                <tr>
+                    <td><strong>Redbubble</strong></td><td>OnyxDesignHouse</td>
+                    <td>akiruzara26@gmail.com</td>
+                    <td><span class="badge badge-warning">⚠️ Exists</span></td>
+                    <td>Upload all 20 designs</td>
+                </tr>
+            </table>
+        </div>
+
+        <!-- ===== SECTION 4: FREELANCE ===== -->
+        <h2>💼 Freelance Platforms</h2>
+        <div class="card">
+            <table>
+                <tr><th>Platform</th><th>Status</th><th>Action</th></tr>
+                <tr><td><strong>Upwork</strong></td><td><span class="badge badge-blocked">⚠️ Blocked</span></td><td>reCAPTCHA blocking — click "Create my account" manually once</td></tr>
+                <tr><td><strong>Fiverr</strong></td><td><span class="badge badge-danger">❌ Not started</span></td><td>After Upwork — same profile</td></tr>
+                <tr><td><strong>Contra</strong></td><td><span class="badge badge-danger">❌ Not started</span></td><td>After Upwork</td></tr>
+                <tr><td><strong>Toptal</strong></td><td><span class="badge badge-danger">❌ Not started</span></td><td>After Upwork</td></tr>
+            </table>
+        </div>
+
+        <!-- ===== SECTION 5: PAYMENTS ===== -->
+        <h2>💳 Payments & Finance</h2>
+        <div class="card">
+            <table>
+                <tr><th>Platform</th><th>Status</th><th>Action</th></tr>
+                <tr><td><strong>Stripe</strong></td><td><span class="badge badge-success">✅ Connected</span></td><td>None</td></tr>
+                <tr><td><strong>PayPal</strong></td><td><span class="badge badge-success">✅ Connected</span></td><td>Share PayPal.me link</td></tr>
+                <tr><td><strong>Payoneer</strong></td><td><span class="badge badge-warning">⚠️ Approved</span></td><td>Check akiruzara26 inbox to finish reg</td></tr>
+                <tr><td><strong>Alby (BTC/Lightning)</strong></td><td><span class="badge badge-success">✅ Connected</span></td><td>None</td></tr>
+                <tr><td><strong>Ziina</strong></td><td><span class="badge badge-danger">❌ Blocked</span></td><td>Form not loading — retry connection</td></tr>
+            </table>
+        </div>
+
+        <!-- ===== SECTION 6: WEBSITES ===== -->
+        <h2>🌐 Websites & Domains</h2>
+        <div class="card">
+            <table>
+                <tr><th>Platform</th><th>Site</th><th>Status</th><th>Action</th></tr>
+                <tr>
+                    <td><strong>Squarespace</strong></td>
+                    <td>houseofkeysha.com</td>
+                    <td><span class="badge badge-urgent">🚨 URGENT</span></td>
+                    <td><a href="#" class="btn btn-small btn-gold">Click verification link NOW</a></td>
+                </tr>
+                <tr>
+                    <td><strong>Netlify</strong></td>
+                    <td>persuasionlab-hok.netlify.app</td>
+                    <td><span class="badge badge-success">✅ Live</span></td>
+                    <td>Add email sequences</td>
+                </tr>
+                <tr>
+                    <td><strong>Netlify</strong></td>
+                    <td>Onyx Circle site</td>
+                    <td><span class="badge badge-build">⚠️ Ready</span></td>
+                    <td>Deploy onyx-circle-site-1.html</td>
+                </tr>
+                <tr>
+                    <td><strong>Railway</strong></td>
+                    <td>PPV Library backend</td>
+                    <td><span class="badge badge-build">🔨 Building</span></td>
+                    <td>Complete build + deploy</td>
+                </tr>
+            </table>
+        </div>
+
+        <!-- ===== SECTION 7: LIVE CONNECTIONS ===== -->
+        <h2>🔗 Live Connections (24 Active in Tasklet)</h2>
+        <div class="card">
+            <div class="grid-3">
+                <div style="background:#111; padding:0.8rem; border-radius:8px;">
+                    <strong>✅ Gmail</strong> × 7 inboxes<br>
+                    <strong>✅ Stripe</strong><br>
+                    <strong>✅ PayPal</strong><br>
+                    <strong>✅ Alby</strong> (Bitcoin/LN)<br>
+                    <strong>✅ Anthropic Claude</strong><br>
+                    <strong>✅ OpenAI GPT</strong><br>
+                    <strong>✅ Google Gemini</strong><br>
+                    <strong>✅ HeyGen</strong>
+                </div>
+                <div style="background:#111; padding:0.8rem; border-radius:8px;">
+                    <strong>✅ ElevenLabs</strong><br>
+                    <strong>✅ Runway</strong><br>
+                    <strong>✅ YouTube Data</strong><br>
+                    <strong>✅ GitHub</strong><br>
+                    <strong>✅ Supabase</strong><br>
+                    <strong>✅ Google Drive</strong><br>
+                    <strong>✅ Airtable</strong><br>
+                    <strong>✅ Xpoz</strong>
+                </div>
+                <div style="background:#111; padding:0.8rem; border-radius:8px;">
+                    <strong>✅ Telegram Bot</strong> <span class="badge badge-warning">unverified live</span><br>
+                    <strong>✅ Gmail × 7</strong> (all connected)<br>
+                    <span style="color:#666;">(24 total active connections)</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- ===== SECTION 8: PENDING CONNECTIONS ===== -->
+        <h2>⏳ Pending Connections (Keys in .env — Not Yet Connected)</h2>
+        <div class="card">
+            <div class="grid-2">
+                <div>
+                    <h4 style="color:#ff7d7d;">🔴 Blocked / Needs Action</h4>
+                    <ul style="list-style: none; padding-left: 0;">
+                        <li style="padding:0.4rem 0; border-bottom:1px solid #1f1f1f;">❌ <strong>Fal.AI</strong> — Balance exhausted: <a href="#" class="btn btn-small">Top up</a></li>
+                        <li style="padding:0.4rem 0; border-bottom:1px solid #1f1f1f;">❌ <strong>xAI Grok</strong> — No credits: <a href="#" class="btn btn-small">Top up</a></li>
+                        <li style="padding:0.4rem 0; border-bottom:1px solid #1f1f1f;">❌ <strong>AiSensy</strong> — WhatsApp Business API not activated</li>
+                        <li style="padding:0.4rem 0; border-bottom:1px solid #1f1f1f;">❌ <strong>AllMyLinks</strong> — Awaiting Google sign-in (akiruzara26)</li>
+                        <li style="padding:0.4rem 0; border-bottom:1px solid #1f1f1f;">❌ <strong>Ziina</strong> — Form not loading</li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 style="color:#ffd97d;">🟡 Auth Required (OAuth / Setup)</h4>
+                    <ul style="list-style: none; padding-left: 0;">
+                        <li style="padding:0.3rem 0; border-bottom:1px solid #1f1f1f;">🔄 Buffer</li>
+                        <li style="padding:0.3rem 0; border-bottom:1px solid #1f1f1f;">🔄 API.video</li>
+                        <li style="padding:0.3rem 0; border-bottom:1px solid #1f1f1f;">🔄 ScrapeStack</li>
+                        <li style="padding:0.3rem 0; border-bottom:1px solid #1f1f1f;">🔄 ZenScrape</li>
+                        <li style="padding:0.3rem 0; border-bottom:1px solid #1f1f1f;">🔄 ScreenshotLayer</li>
+                        <li style="padding:0.3rem 0; border-bottom:1px solid #1f1f1f;">🔄 MediaStack</li>
+                        <li style="padding:0.3rem 0; border-bottom:1px solid #1f1f1f;">🔄 IPStack</li>
+                        <li style="padding:0.3rem 0; border-bottom:1px solid #1f1f1f;">🔄 OpenRouter</li>
+                        <li style="padding:0.3rem 0; border-bottom:1px solid #1f1f1f;">🔄 Make.com</li>
+                        <li style="padding:0.3rem 0; border-bottom:1px solid #1f1f1f;">🔄 Postly</li>
+                        <li style="padding:0.3rem 0; border-bottom:1px solid #1f1f1f;">🔄 Respond.io</li>
+                        <li style="padding:0.3rem 0; border-bottom:1px solid #1f1f1f;">🔄 Mistral AI</li>
+                        <li style="padding:0.3rem 0; border-bottom:1px solid #1f1f1f;">🔄 Cloudinary</li>
+                        <li style="padding:0.3rem 0; border-bottom:1px solid #1f1f1f;">🔄 Cal.com</li>
+                        <li style="padding:0.3rem 0; border-bottom:1px solid #1f1f1f;">🔄 Railway</li>
+                        <li style="padding:0.3rem 0; border-bottom:1px solid #1f1f1f;">🔄 Botpress</li>
+                        <li style="padding:0.3rem 0; border-bottom:1px solid #1f1f1f;">🔄 n8n — Import hunter_autonomous_n8n.json to localhost:5678</li>
+                    </ul>
+                </div>
+            </div>
+            <div style="margin-top:1rem; background:#111; padding:0.8rem; border-radius:8px;">
+                <p><strong>❓ Verify Status:</strong> Asana · HighLevel (GHL) · Twilio</p>
+            </div>
+        </div>
+
+        <!-- ===== SECTION 9: CURRENT BUILDS ===== -->
+        <h2>🔨 Currently Building</h2>
+        <div class="card">
+            <table>
+                <tr><th>Project</th><th>Status</th></tr>
+                <tr><td>PPV Media Library (Supabase + Railway)</td><td><span class="badge badge-build">🔨 In progress</span></td></tr>
+                <tr><td>Upwork profile</td><td><span class="badge badge-blocked">⚠️ Blocked (reCAPTCHA)</span></td></tr>
+                <tr><td>TeePublic Design #2</td><td><span class="badge badge-blocked">⚠️ 500 error — fix known</span></td></tr>
+                <tr><td>Gumroad PDF #2 "Sales Psychology Playbook"</td><td><span class="badge badge-build">❌ Not built yet</span></td></tr>
+            </table>
+        </div>
+
+        <!-- ================================================================ -->
+        <!-- ===== LEGACY PLAYBOOK (Pricing, Bios, Calendar, Automation) ===== -->
+        <!-- ================================================================ -->
+        <h2 style="margin-top:3rem;">📘 Strategy Playbook (Duo Content Plan)</h2>
+
+        <!-- DUO IDENTITY -->
+        <div class="card">
+            <div class="grid-2">
+                <div style="border-right:1px solid #2a2a2a; padding-right:1.5rem;">
+                    <h3 style="color:#b8860b;">👑 Mistress Keysha</h3>
+                    <ul><li>Sadistic Ebony Goddess · Dubai (JVC)</li><li>No mercy, hardcore BDSM, strap-on</li><li>WhatsApp ONLY</li></ul>
+                </div>
+                <div>
+                    <h3 style="color:#d4b483;">🧎‍♀️ Cum Slut Becky</h3>
+                    <ul><li>23, Jamaican, 5'1" · GFE / Fetish Switch</li><li>Anal, creampie, watersports</li><li>Managed by EA</li></ul>
+                </div>
+            </div>
+            <div style="margin-top:1rem; background:#0d0d0d; padding:0.8rem; border-radius:8px; border-left:4px solid #b8860b;">
+                <span class="highlight">🔥 Duo:</span> Sadistic control + Devoted submission = premium Dubai rates.
+            </div>
+        </div>
+
+        <!-- PRICING -->
+        <div class="card">
+            <h3>💰 Dubai Rates (AED)</h3>
+            <table>
+                <tr><th>Service</th><th>Provider</th><th>Price</th></tr>
+                <tr><td>Classic GFE</td><td>Becky</td><td>1,200 AED/hr</td></tr>
+                <tr><td>Advanced Fetish</td><td>Becky</td><td>1,800 AED/hr</td></tr>
+                <tr><td>Ultimate Devotion</td><td>Becky</td><td>2,500 AED/hr</td></tr>
+                <tr><td>Sadistic Domination</td><td>Keysha</td><td>1,500 incall / 2,000 outcall</td></tr>
+                <tr><td><span class="highlight">🔥 Power Duo</span></td><td>Keysha + Becky</td><td><span class="highlight">4,000 AED/hr</span> · 7,000–8,000 AED/2hr</td></tr>
+            </table>
+            <h3 style="margin-top:1.5rem;">💰 Online Pricing (USD)</h3>
+            <table>
+                <tr><th>Item</th><th>Price</th></tr>
+                <tr><td>Subscription</td><td>$12.99/mo (first week $6.49)</td></tr>
+                <tr><td>PPV Mass DM</td><td>$10–$25</td></tr>
+                <tr><td>Custom (Keysha)</td><td>$10/min</td></tr>
+                <tr><td>Custom (Becky)</td><td>$8/min</td></tr>
+                <tr><td><span class="highlight">Duo Custom</span></td><td><span class="highlight">$15/min</span> (5-min min)</td></tr>
+                <tr><td>Sexting</td><td>$3/min</td></tr>
+                <tr><td>Findom Drain</td><td>$50–$500</td></tr>
+            </table>
+        </div>
+
+        <!-- BIOS -->
+        <div class="card">
+            <h3>📝 Keysha's Bio</h3>
+            <div class="copy-box" style="background:#0d0d0d; padding:1rem; border-left:4px solid #b8860b; font-family:monospace; white-space:pre-wrap;">
+Display Name: Mistress Keysha 👑 | Sadistic Ebony Goddess
+Headline: Dubai Domme • No Mercy • WhatsApp Only
+
+Bio:
+Welcome to my temple of pain. I am Mistress Keysha.
+Barbadian. Ebony. Cruel. Demanding.
+Based in Dubai (JVC). Outcall to 5-star hotels.
+
+My submissive, Cum Slut Becky, kneels beside you—but she serves ME first.
+Together, we offer the ultimate power exchange.
+
+⛔ NO CHITCHAT. NO BEGGING WITHOUT TRIBUTE.
+✅ Age verify immediately. 💰 Tribute before DMing.
+📸 Verified on MassageRepublic.
+
+You comply or you log off. That is the order.
+            </div>
+            <h3>📝 Becky's Bio</h3>
+            <div class="copy-box" style="background:#0d0d0d; padding:1rem; border-left:4px solid #d4b483; font-family:monospace; white-space:pre-wrap;">
+Display Name: Cum Slut Becky 🧎‍♀️ | Devoted Submissive
+Headline: GFE • Fetish • Switch • Dubai/JVC
+
+Bio:
+I'm Becky. 23. Jamaican. 5'1". Your devoted cum slut.
+I offer GFE, advanced fetish, anal, creampie, swallowing, watersports.
+I switch – I can be your submissive toy or your dominant Mistress Pepper.
+
+Bookings managed by my EA. WhatsApp only. Deposit required.
+Reviews: 5/5 – enthusiastic, open, and filthy.
+
+Come play. I don't disappoint.
+            </div>
+        </div>
+
+        <!-- SCHEDULE -->
+        <div class="card">
+            <h3>⏰ Daily Schedule (GST)</h3>
+            <div class="timeline-grid" style="display:grid; grid-template-columns:auto 1fr; gap:0.5rem 1.5rem;">
+                <span style="color:#b8860b; font-weight:bold;">9:00 AM</span><span>Post 1 photo on X/Reddit (Keysha/duo teaser)</span>
+                <span style="color:#b8860b; font-weight:bold;">10:00 AM</span><span>Reply to DMs (OnlyFans/Fansly)</span>
+                <span style="color:#b8860b; font-weight:bold;">12:00 PM</span><span>Post 1 short clip on X</span>
+                <span style="color:#b8860b; font-weight:bold;">1:00 PM</span><span>Post 2 photos on main feed</span>
+                <span style="color:#b8860b; font-weight:bold;">3:00 PM</span><span>Post 1 photo (Becky solo)</span>
+                <span style="color:#b8860b; font-weight:bold;">5:00 PM</span><span>Send PPV Mass DM</span>
+                <span style="color:#b8860b; font-weight:bold;">7:00 PM</span><span>Post exclusive BTS</span>
+                <span style="color:#b8860b; font-weight:bold;">9:00 PM</span><span><span class="highlight">GO LIVE</span> (Mon/Wed/Fri)</span>
+                <span style="color:#b8860b; font-weight:bold;">10:30 PM</span><span>Send "last chance" DM</span>
+            </div>
+            <p><strong>Live Themes:</strong> Monday 1pm: Judgment Hour · Wednesday 9pm: Slave Training · Friday 10pm: Findom Friday</p>
+        </div>
+
+        <!-- 3-MONTH CALENDAR -->
+        <div class="card">
+            <h3>📆 3-Month Content Calendar</h3>
+            <div class="grid-3">
+                <div style="background:#111; padding:1rem; border-radius:8px;">
+                    <h4 style="color:#b8860b;">Month 1: Establish</h4>
+                    <p><strong>Week 1:</strong> Intro & rules<br><strong>Week 2:</strong> Worship (Becky serving Keysha)<br><strong>Week 3:</strong> Punishment (spanking, leashing)<br><strong>Week 4:</strong> Findom introduction</p>
+                </div>
+                <div style="background:#111; padding:1rem; border-radius:8px;">
+                    <h4 style="color:#b8860b;">Month 2: Deepen</h4>
+                    <p><strong>Week 5:</strong> Anal/Creampie push<br><strong>Week 6:</strong> Watersports (with warnings)<br><strong>Week 7:</strong> Switch (Becky as Mistress Pepper)<br><strong>Week 8:</strong> Duo collab shoutouts</p>
+                </div>
+                <div style="background:#111; padding:1rem; border-radius:8px;">
+                    <h4 style="color:#b8860b;">Month 3: Scale</h4>
+                    <p><strong>Week 9:</strong> AI Twin launch<br><strong>Week 10:</strong> VIP tier<br><strong>Week 11:</strong> Paid promotions<br><strong>Week 12:</strong> Review & optimize</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- AUTOMATION TOOLS -->
+        <h2>🤖 Automation Tools (Click to Open)</h2>
+        <div class="card">
+            <div class="flex-wrap">
+                <a href="https://supercreator.ai" target="_blank" class="btn btn-free">Supercreator</a>
+                <a href="https://creatorboost.ai" target="_blank" class="btn btn-trial">Creatorboost</a>
+                <a href="https://onlymonster.ai" target="_blank" class="btn btn-trial">OnlyMonster</a>
+                <a href="https://hellofans.ai" target="_blank" class="btn btn-paid">HelloFans</a>
+                <a href="https://fans-crm.com" target="_blank" class="btn btn-free">Fans-CRM (Free)</a>
+                <a href="https://ofcreatorhub.com" target="_blank" class="btn btn-free">OfCreatorHub</a>
+                <a href="https://addons.mozilla.org/firefox/addon/ofscheduler/" target="_blank" class="btn btn-free">OFScheduler</a>
+                <a href="https://streamersuite.com" target="_blank" class="btn btn-free">StreamerSuite</a>
+                <a href="https://brightbean.xyz/studio" target="_blank" class="btn btn-free">BrightBean Studio</a>
+                <a href="https://multilogin.com" target="_blank" class="btn btn-paid">Multilogin</a>
+                <a href="https://duoplus.com" target="_blank" class="btn btn-paid">DuoPlus</a>
+                <a href="https://genesisporn.net" target="_blank" class="btn btn-free">Genesisporn</a>
+                <a href="https://myimg.ai" target="_blank" class="btn btn-free">MyIMG.ai</a>
+            </div>
+        </div>
+
+        <!-- THE MATH -->
+        <h2>🧮 $10K Monthly Math</h2>
+        <div class="card">
+            <div class="grid-2">
+                <div><strong>Scenario A:</strong> 500 fans × $20 = <span class="highlight">$10,000</span></div>
+                <div><strong>Scenario B (Realistic):</strong> 200 fans × $10 = $2,000 + $8,000 (PPV/customs/tips) = <span class="highlight">$10,000</span></div>
+            </div>
+            <p style="margin-top:0.8rem;">💡 One Dubai duo booking = $1,000+ USD. Use in-person sessions to fast-track your goal.</p>
+        </div>
+
+        <!-- DISCLAIMER -->
+        <div class="warning-box" style="margin-top:2rem;">
+            <strong>⚠️ Dubai Discretion Reminder:</strong> WhatsApp only. No explicit public advertising. All online content behind age-gated paywalls. Protect your identities.
+        </div>
+
+        <p style="text-align: center; margin-top: 2.5rem; color: #666; font-size: 0.9rem;">🏠 House of Keysha — Updated 8 July 2026 · All systems monitored.</p>
+
+    </div>
+</body>
+</html>
